@@ -7,7 +7,7 @@ export const DESIGNER_CONFIG = {
     appId: "1:600099454032:web:988748465b7e6104c82555"
   },
   cloudinary: {
-    cloudName: "YOUR_CLOUDINARY_CLOUD_NAME",
-    uploadPreset: "YOUR_UNSIGNED_UPLOAD_PRESET"
+    cloudName: "dgtazde5z",
+    uploadPreset: "designer_houssam_unsigned"
   }
 };
