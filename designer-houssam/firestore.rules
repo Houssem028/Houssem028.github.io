@@ -1,8 +1,13 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null &&
+        request.auth.token.email == 'mmzhoussem@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
     match /design_orders/{orderId} {
-      // Customers can submit a new order. No public reads, edits, or deletes.
+      // Public customers may submit validated new orders only.
       allow create: if
         request.resource.data.keys().hasOnly([
           'name', 'type', 'details', 'tiktok', 'whatsapp',
@@ -27,7 +32,12 @@ service cloud.firestore {
         request.resource.data.images.size() <= 3 &&
         request.resource.data.status == 'new' &&
         request.resource.data.createdAt == request.time;
-      allow read, update, delete: if false;
+      // Only the verified owner can view orders or change their status.
+      allow read: if isOwner();
+      allow update: if isOwner() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+        request.resource.data.status in ['new', 'in_progress', 'completed', 'cancelled'];
+      allow delete: if false;
     }
   }
 }
