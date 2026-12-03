@@ -3,8 +3,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner() {
       return request.auth != null &&
-        request.auth.token.email == 'mmzhoussem@gmail.com' &&
-        request.auth.token.email_verified == true;
+        request.auth.uid == 'nLkg3WKIkhbDpZL2VJBgweEKcTA3' &&
+        request.auth.token.email == 'mmzhoussem@gmail.com';
     }
     match /design_orders/{orderId} {
       // Public customers may submit validated new orders only.
@@ -32,7 +32,7 @@ service cloud.firestore {
         request.resource.data.images.size() <= 3 &&
         request.resource.data.status == 'new' &&
         request.resource.data.createdAt == request.time;
-      // Only the verified owner can view orders or change their status.
+      // Only this exact owner account can view orders or change their status.
       allow read: if isOwner();
       allow update: if isOwner() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
