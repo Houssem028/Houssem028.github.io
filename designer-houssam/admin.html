@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090710"><title>Designer Houssam — لوحة الإدارة</title>
+<style>
+:root{color-scheme:dark;--bg:#090710;--panel:#171020;--line:#49315b;--muted:#b9afc8;--pink:#ef4bd5;--violet:#8d5cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#32134b 0,transparent 36%),var(--bg);color:#fff;font-family:system-ui,sans-serif;min-height:100vh}.wrap{width:min(1100px,94%);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid #332342}.brand{font-weight:900;font-size:19px}.brand span{color:var(--pink)}.muted,.hint{color:var(--muted)}.panel{background:linear-gradient(145deg,#1b1425,#100c18);border:1px solid var(--line);border-radius:20px;padding:22px;margin:28px 0}.login{max-width:440px;margin:9vh auto}h1{font-size:25px;margin:0 0 8px}label{display:block;margin:14px 0 7px;font-size:14px}input{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#0b0811;color:white;font:inherit}button,.btn{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(100deg,#bd35d4,#7454ff);color:white;font-weight:800;cursor:pointer;font:inherit}button:disabled{opacity:.5}.secondary{background:#30223c;border:1px solid var(--line)}.danger{background:#592238}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{background:#100b18;border:1px solid var(--line);border-radius:14px;padding:15px}.stat b{display:block;font-size:25px;color:#f28be8}.orders{display:grid;gap:13px}.order{border:1px solid var(--line);border-radius:15px;padding:17px;background:#100c18}.orderhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.order h3{margin:0 0 7px}.meta{color:var(--muted);font-size:13px}.details{white-space:pre-wrap;line-height:1.7;margin:12px 0}.photos{display:flex;gap:9px;flex-wrap:wrap}.photos a img{width:100px;height:100px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}select{background:#0b0811;color:white;border:1px solid var(--line);border-radius:9px;padding:9px}.notice{padding:12px;border-radius:10px;background:#2a1b36;margin-top:12px}.hidden{display:none!important}.empty{text-align:center;padding:35px;color:var(--muted)}@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.panel{padding:16px}}
+</style></head>
+<body><div class="wrap">
+<header class="top"><div class="brand">𝓓𝓮𝓼𝓲𝓰𝓷𝓮𝓻 <span>𝓗𝓸𝓾𝓼𝓼𝓪𝓶</span> <small class="muted"> / ADMIN</small></div><div class="toolbar"><span id="who" class="meta"></span><button id="logout" class="secondary hidden">تسجيل الخروج</button></div></header>
+<section id="loginPanel" class="panel login"><h1>دخول المالك</h1><p class="muted">لوحة خاصة لمتابعة طلبات التصميم.</p><form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" value="mmzhoussem@gmail.com" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button style="width:100%;margin-top:18px" type="submit" id="loginBtn">دخول آمن</button></form><div id="loginNotice" class="notice hidden" role="status"></div></section>
+<main id="dashboard" class="hidden"><section class="panel"><div class="toolbar" style="justify-content:space-between"><div><h1>طلبات الزبائن</h1><p class="muted">تظهر الطلبات الجديدة هنا تلقائياً عند وصولها.</p></div><button id="refresh" class="secondary">تحديث</button></div><div class="stats"><div class="stat"><span class="muted">كل الطلبات</span><b id="total">0</b></div><div class="stat"><span class="muted">جديدة</span><b id="newCount">0</b></div><div class="stat"><span class="muted">قيد التنفيذ</span><b id="workingCount">0</b></div></div><div id="orders" class="orders"><div class="empty">جارٍ تحميل الطلبات...</div></div></section></main>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {DESIGNER_CONFIG} from "./config.js";
+const OWNER="mmzhoussem@gmail.com";
+const app=initializeApp(DESIGNER_CONFIG.firebase),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+function notice(el,msg){el.textContent=msg;el.classList.remove("hidden")}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const email=$("email").value.trim().toLowerCase();if(email!==OWNER)throw new Error("هذا الحساب غير مصرح له بالدخول.");await signInWithEmailAndPassword(auth,email,$("password").value)}catch(err){notice($("loginNotice"),err.message==="Firebase: Error (auth/invalid-credential)."?"البريد أو كلمة المرور غير صحيحة.":err.message)}finally{$("loginBtn").disabled=false}});
+$("logout").addEventListener("click",()=>signOut(auth));
+$("refresh").addEventListener("click",()=>location.reload());
+let stop=null;
+onAuthStateChanged(auth,user=>{
+ if(stop){stop();stop=null}
+ const allowed=!!user&&user.email?.toLowerCase()===OWNER;
+ $("loginPanel").classList.toggle("hidden",allowed);$("dashboard").classList.toggle("hidden",!allowed);$("logout").classList.toggle("hidden",!allowed);$("who").textContent=allowed?user.email:"";
+ if(user&&!allowed){signOut(auth);notice($("loginNotice"),"هذا الحساب غير مصرح له.");return}
+ if(allowed)listenOrders();
+});
+function listenOrders(){
+ const q=query(collection(db,"design_orders"),orderBy("createdAt","desc"));
+ stop=onSnapshot(q,snap=>{
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $("total").textContent=rows.length;$("newCount").textContent=rows.filter(x=>x.status==="new").length;$("workingCount").textContent=rows.filter(x=>x.status==="in_progress").length;
+  const root=$("orders");root.replaceChildren();
+  if(!rows.length){root.innerHTML='<div class="empty">لا توجد طلبات حتى الآن.</div>';return}
+  rows.forEach(order=>{
+   const card=document.createElement("article");card.className="order";
+   const head=document.createElement("div");head.className="orderhead";
+   const info=document.createElement("div");const title=document.createElement("h3");title.textContent=order.name||"بدون اسم";const meta=document.createElement("div");meta.className="meta";meta.textContent=(order.type||"")+" · "+(order.createdAt?.toDate?order.createdAt.toDate().toLocaleString("ar"): "وقت الإرسال غير متاح");info.append(title,meta);
+   const status=document.createElement("select");status.setAttribute("aria-label","حالة الطلب");[["new","جديد"],["in_progress","قيد التنفيذ"],["completed","مكتمل"],["cancelled","ملغي"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;status.append(o)});status.value=order.status||"new";status.addEventListener("change",async()=>{status.disabled=true;try{await updateDoc(doc(db,"design_orders",order.id),{status:status.value})}catch(e){alert("تعذر تحديث الحالة: "+e.message)}finally{status.disabled=false}});
+   head.append(info,status);card.append(head);
+   const details=document.createElement("p");details.className="details";details.textContent=order.details||"";card.append(details);
+   const contact=document.createElement("div");contact.className="meta";contact.textContent="TikTok: "+(order.tiktok||"—")+"  |  WhatsApp: "+(order.whatsapp||"—");card.append(contact);
+   if(Array.isArray(order.images)&&order.images.length){const photos=document.createElement("div");photos.className="photos";order.images.forEach((im,i)=>{if(!im.url)return;const a=document.createElement("a");a.href=im.url;a.target="_blank";a.rel="noopener";a.title="فتح الصورة "+(i+1);const img=document.createElement("img");img.src=im.url;img.alt="صورة مرجعية "+(i+1);a.append(img);photos.append(a)});card.append(photos)}
+   root.append(card);
+  });
+ },err=>{$("orders").innerHTML='<div class="empty">تعذر تحميل الطلبات. تأكد من نشر قواعد Firestore وتفعيل حساب المالك.</div>';console.error(err)});
+}
+</script></body></html>
