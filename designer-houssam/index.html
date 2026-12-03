@@ -34,7 +34,7 @@
 </div></form></div></section>
 </main><footer class="footer">© <span id="year"></span> Designer Houssam · جميع الحقوق محفوظة</footer></div>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { DESIGNER_CONFIG } from "./config.js";
 
@@ -127,7 +127,7 @@ form.addEventListener("submit",async event=>{
   submitButton.textContent="جارٍ إرسال طلبك...";
   try{
     checkConfiguration();
-    const app=initializeApp(DESIGNER_CONFIG.firebase);
+    const app=getApps().length?getApp():initializeApp(DESIGNER_CONFIG.firebase);
     const db=getFirestore(app);
     const uploaded=[];
     for(let i=0;i<selectedFiles.length;i++){
