@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /design_orders/{orderId} {
+      // Customers can submit a new order. No public reads, edits, or deletes.
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'name', 'type', 'details', 'tiktok', 'whatsapp',
+          'images', 'status', 'createdAt'
+        ]) &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() >= 1 &&
+        request.resource.data.name.size() <= 100 &&
+        request.resource.data.type in [
+          'صورة بروفايل', 'ستوري', 'ستيكرات', 'تصميم خاص'
+        ] &&
+        request.resource.data.details is string &&
+        request.resource.data.details.size() >= 1 &&
+        request.resource.data.details.size() <= 3000 &&
+        request.resource.data.tiktok is string &&
+        request.resource.data.whatsapp is string &&
+        (request.resource.data.tiktok.size() > 0 ||
+         request.resource.data.whatsapp.size() > 0) &&
+        request.resource.data.tiktok.size() <= 100 &&
+        request.resource.data.whatsapp.size() <= 40 &&
+        request.resource.data.images is list &&
+        request.resource.data.images.size() <= 3 &&
+        request.resource.data.status == 'new' &&
+        request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+  }
+}
